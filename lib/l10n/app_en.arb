@@ -8,6 +8,10 @@
   "@languageNameFrench": {
     "description": "French, written in French (an endonym, identical in every language): the language pill of the onboarding Intro, the one-time language prompt and Settings › General › Language."
   },
+  "languageNameJapanese": "日本語",
+  "@languageNameJapanese": {
+    "description": "Japanese, written in Japanese (an endonym, identical in every language): the language pill of the onboarding Intro, the one-time language prompt and Settings › General › Language."
+  },
   "languageChoiceSemantics": "Language · Langue",
   "@languageChoiceSemantics": {
     "description": "What a screen reader calls the language pill (onboarding Intro, one-time language prompt), in both languages on purpose so it is understood whatever language is on screen."
@@ -77,6 +81,10 @@
   "languageInTextFrench": "French",
   "@languageInTextFrench": {
     "description": "The French language named inside a sentence of the language on screen (lower case in French), as in the System subtitle of Settings › General › Language."
+  },
+  "languageInTextJapanese": "Japanese",
+  "@languageInTextJapanese": {
+    "description": "The Japanese language named inside a sentence of the language on screen (lower case in French), as in the System subtitle of Settings › General › Language."
   },
   "languagePromptTitle": "Choose your language",
   "@languagePromptTitle": {

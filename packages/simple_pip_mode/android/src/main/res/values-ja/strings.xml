@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="pip_action_play">再生</string>
+    <string name="pip_action_play_description">メディアを再生</string>
+    <string name="pip_action_pause">一時停止</string>
+    <string name="pip_action_pause_description">メディアを一時停止</string>
+    <string name="pip_action_next">次へ</string>
+    <string name="pip_action_next_description">次のメディアへスキップ</string>
+    <string name="pip_action_previous">前へ</string>
+    <string name="pip_action_previous_description">前のメディアへ戻る</string>
+    <string name="pip_action_live">ライブ</string>
+    <string name="pip_action_live_description">ライブ位置へ移動</string>
+
+</resources>

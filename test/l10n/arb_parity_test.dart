@@ -32,6 +32,7 @@ const _sameInBothLanguages = {
   'modToolsVotes': '"vote(s)" is the French word too; a number leads.',
   'languageNameEnglish': 'An endonym: English is always written "English".',
   'languageNameFrench': 'An endonym: French is always written "Français".',
+  'languageNameJapanese': 'An endonym: Japanese is always written "日本語".',
   'languageChoiceSemantics': 'Bilingual on purpose, whatever is on screen.',
   'commonLiveBadge':
       'The badge word French viewers use as is; it fits its pill.',

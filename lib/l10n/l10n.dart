@@ -78,6 +78,7 @@ AppLanguage resolveAppLanguage(AppLanguage language, List<Locale> device) {
   if (language != AppLanguage.system) return language;
   return switch (resolveAppLocale(language, device).languageCode) {
     'fr' => AppLanguage.fr,
+    'ja' => AppLanguage.ja,
     _ => AppLanguage.en,
   };
 }

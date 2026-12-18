@@ -38,6 +38,7 @@ class LocaleBridge {
     AppLanguage.system => '',
     AppLanguage.en => 'en',
     AppLanguage.fr => 'fr',
+    AppLanguage.ja => 'ja',
   };
 
   /// The language a system [tag] means ('' the device's), null for one
@@ -48,6 +49,7 @@ class LocaleBridge {
     return switch (tag.split(RegExp('[-_,]')).first.toLowerCase()) {
       'en' => AppLanguage.en,
       'fr' => AppLanguage.fr,
+      'ja' => AppLanguage.ja,
       _ => null,
     };
   }

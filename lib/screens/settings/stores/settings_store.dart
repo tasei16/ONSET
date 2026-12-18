@@ -1134,17 +1134,19 @@ abstract class _SettingsStoreBase with Store {
 
 /// The language of the app ([SettingsStore.appLanguage]).
 enum AppLanguage {
-  /// The device's: French on a French device, English otherwise
-  /// (resolveAppLocale in lib/l10n/l10n.dart).
+  /// The device's: Japanese on a Japanese device, French on a French device,
+  /// English otherwise (resolveAppLocale in lib/l10n/l10n.dart).
   system,
   en,
-  fr;
+  fr,
+  ja;
 
   /// The locale it forces, none for [system].
   Locale? get locale => switch (this) {
     system => null,
     en => const Locale('en'),
     fr => const Locale('fr'),
+    ja => const Locale('ja'),
   };
 }
 

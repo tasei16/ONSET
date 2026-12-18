@@ -452,6 +452,7 @@ const _$AppLanguageEnumMap = {
   AppLanguage.system: 'system',
   AppLanguage.en: 'en',
   AppLanguage.fr: 'fr',
+  AppLanguage.ja: 'ja',
 };
 
 const _$CaptionSizeEnumMap = {

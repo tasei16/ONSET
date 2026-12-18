@@ -23,6 +23,7 @@ extension AppLanguageLabel on AppLanguage {
     AppLanguage.system => l.appLanguageSystem,
     AppLanguage.en => l.languageNameEnglish,
     AppLanguage.fr => l.languageNameFrench,
+    AppLanguage.ja => l.languageNameJapanese,
   };
 
   /// The language named inside a sentence of the language on screen
@@ -32,6 +33,7 @@ extension AppLanguageLabel on AppLanguage {
     AppLanguage.system => l.appLanguageSystem,
     AppLanguage.en => l.languageInTextEnglish,
     AppLanguage.fr => l.languageInTextFrench,
+    AppLanguage.ja => l.languageInTextJapanese,
   };
 }
 

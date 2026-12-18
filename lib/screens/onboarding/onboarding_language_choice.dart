@@ -73,7 +73,7 @@ class OnboardingLanguageChoice extends StatelessWidget {
   final LanguageChoiceColors colors;
 
   /// The options, in order.
-  static const languages = [AppLanguage.en, AppLanguage.fr];
+  static const languages = [AppLanguage.en, AppLanguage.fr, AppLanguage.ja];
 
   /// Its height with text scaled by [textScaler]: 44 dp, more when the text
   /// needs it.
@@ -109,7 +109,12 @@ class OnboardingLanguageChoice extends StatelessWidget {
             AnimatedAlign(
               duration: slide,
               curve: OnsetMotion.standard,
-              alignment: Alignment(index == 0 ? -1 : 1, 0),
+              alignment: Alignment(
+                languages.length <= 1
+                    ? 0
+                    : -1 + 2 * index / (languages.length - 1),
+                0,
+              ),
               child: FractionallySizedBox(
                 widthFactor: 1 / languages.length,
                 heightFactor: 1,
