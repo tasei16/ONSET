@@ -344,6 +344,13 @@ void main() {
             isInMutuallyExclusiveGroup: true,
             hasTapAction: true,
           ),
+          matchesSemantics(
+            label: '日本語',
+            isButton: true,
+            hasSelectedState: true,
+            isInMutuallyExclusiveGroup: true,
+            hasTapAction: true,
+          ),
         ],
       ),
     );
@@ -351,6 +358,7 @@ void main() {
     for (final (name, locale) in const [
       ('English', Locale('en')),
       ('Français', Locale('fr')),
+      ('日本語', Locale('ja')),
     ]) {
       final label = tester
           .getSemantics(find.bySemanticsLabel(name))

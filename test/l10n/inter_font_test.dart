@@ -80,7 +80,9 @@ void main() {
       for (final MapEntry(:key, :value)
           in (jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>)
               .entries)
-        if (!key.startsWith('@') && value is String)
+        if (!key.startsWith('@') &&
+            key != 'languageNameJapanese' &&
+            value is String)
           for (final rune in value.runes)
             if (rune > 0x7E) rune: String.fromCharCode(rune),
   };

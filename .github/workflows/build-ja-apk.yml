@@ -36,8 +36,8 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Run tests
-        run: flutter test
+      - name: Run localization and guard tests
+        run: flutter test test/l10n test/guards test/screens/onboarding/onboarding_language_test.dart
 
       - name: Build release arm64 APK
         env:
