@@ -1,0 +1,56 @@
+name: Capture Japanese UI Screenshots
+
+on:
+  push:
+    branches: [ja-l10n]
+    paths:
+      - 'tool/ja_screenshots_test.dart'
+      - '.github/workflows/capture-ja-screenshots.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture-screenshots:
+    name: Render Japanese UI Screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Japanese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-ipafont-gothic
+          mkdir -p /tmp/ja_fonts
+          curl -fsSL -o /tmp/ja_fonts/NotoSansJP-Regular.otf \
+            https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf || true
+          curl -fsSL -o /tmp/ja_fonts/NotoSansJP-Bold.otf \
+            https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/Japanese/NotoSansCJKjp-Bold.otf || true
+          ls -lh /tmp/ja_fonts /usr/share/fonts/opentype/ipafont-gothic/
+
+      - name: Set up Flutter 3.38.4
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.4
+          channel: stable
+          cache: true
+
+      - name: Generate localizations and capture screenshots
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          ICON_FONT="$(find "$(dirname "$(which flutter)")/.." -name 'MaterialIcons-Regular.otf' | head -n 1)"
+          echo "Using MaterialIcons font: $ICON_FONT"
+          MATERIAL_ICONS_FONT="$ICON_FONT" \
+            JA_FONT_REGULAR="/tmp/ja_fonts/NotoSansJP-Regular.otf" \
+            JA_FONT_BOLD="/tmp/ja_fonts/NotoSansJP-Bold.otf" \
+            flutter test --update-goldens tool/ja_screenshots_test.dart
+          ls -lh tool/goldens/
+
+      - name: Upload Japanese UI screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: ja-ui-screenshots
+          path: tool/goldens/*.png
+          retention-days: 14

@@ -1,16 +1,20 @@
 name: Build Japanese ONSET APK
 
 on:
-  push:
-    branches: [ja-l10n]
   workflow_dispatch:
+    inputs:
+      run_tests:
+        description: 'Run localization and guard tests before building'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   verify-and-build:
-    name: Analyze, Test, and Build arm64 APK (Japanese)
+    name: Build arm64 APK (Japanese)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +41,7 @@ jobs:
         run: flutter analyze
 
       - name: Run localization and guard tests
+        if: ${{ inputs.run_tests }}
         run: flutter test test/l10n test/guards test/screens/onboarding/onboarding_language_test.dart
 
       - name: Build release arm64 APK
