@@ -14,8 +14,6 @@ import 'package:onset/l10n/api_errors.dart';
 import 'package:onset/l10n/enum_labels.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/stream.dart';
-import 'package:onset/screens/home/continue_watching/continue_watching.dart';
-import 'package:onset/screens/home/continue_watching/stores/continue_watching_store.dart';
 import 'package:onset/screens/home/followed_videos/followed_videos_screen.dart';
 import 'package:onset/screens/home/followed_videos/new_followed_videos.dart';
 import 'package:onset/screens/home/followed_videos/stores/followed_videos_store.dart';
@@ -105,10 +103,6 @@ class _StreamsListState extends State<StreamsList>
   late final ListStore _listStore;
   ScrollController? _scrollController;
 
-  /// Following's "Continue watching" (null elsewhere, or without the VOD
-  /// service).
-  ContinueWatchingStore? _continueWatching;
-
   bool get _following => widget.listType == ListType.followed;
 
   @override
@@ -147,14 +141,6 @@ class _StreamsListState extends State<StreamsList>
           ? context.read<TwitchWatchStreakService?>()
           : null,
     );
-
-    if (_following) {
-      final vods = context.read<TwitchVodService?>();
-      if (vods != null) {
-        _continueWatching = ContinueWatchingStore(vodService: vods);
-        unawaited(_continueWatching!.load());
-      }
-    }
   }
 
   @override
@@ -166,7 +152,6 @@ class _StreamsListState extends State<StreamsList>
   @override
   void dispose() {
     _listStore.dispose();
-    _continueWatching?.dispose();
     _scrollController?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -181,20 +166,14 @@ class _StreamsListState extends State<StreamsList>
     }
   }
 
-  /// Refreshes the list (and the shelf) when it is 5 minutes old.
+  /// Refreshes the list when it is 5 minutes old.
   void _checkRefresh() {
-    final stale =
-        DateTime.now().difference(_listStore.lastTimeRefreshed).inMinutes >= 5;
     _listStore.checkLastTimeRefreshedAndUpdate();
-    if (stale) unawaited(_continueWatching?.load());
   }
 
   Future<void> _refresh() async {
     HapticFeedback.lightImpact();
-    await Future.wait([
-      _listStore.refreshStreams(),
-      if (_continueWatching case final shelf?) shelf.load(),
-    ]);
+    await _listStore.refreshStreams();
     if (!mounted) return;
     final error = _listStore.error;
     if (error != null) {
@@ -303,23 +282,16 @@ class _StreamsListState extends State<StreamsList>
             // worth a look most when nobody is live, and they load on their
             // own: they stay when the live list failed.
             if (_following) ...[
-              const SliverToBoxAdapter(
-                child: StaggeredEntrance(index: 0, child: FollowedVideosTile()),
-              ),
-              if (_continueWatching case final shelf?)
-                SliverToBoxAdapter(
-                  child: StaggeredEntrance(
-                    index: 1,
-                    child: ContinueWatchingShelf(store: shelf),
-                  ),
-                ),
               SliverToBoxAdapter(
                 child: StaggeredEntrance(
-                  index: 2,
+                  index: 0,
                   child: FollowedCategoriesSection(
                     categories: _listStore.followedCategories,
                   ),
                 ),
+              ),
+              const SliverToBoxAdapter(
+                child: StaggeredEntrance(index: 1, child: FollowedVideosTile()),
               ),
             ],
             SliverFillRemaining(
@@ -398,7 +370,6 @@ class _StreamsListState extends State<StreamsList>
     required bool pinned,
     bool hero = false,
     bool tile = false,
-    bool largeHero = false,
     EdgeInsetsGeometry? padding,
   }) {
     final showCategory = widget.categoryId == null;
@@ -413,7 +384,6 @@ class _StreamsListState extends State<StreamsList>
         isPinned: pinned,
         hypeTrain: hypeTrain,
         watchStreak: _streak(stream),
-        large: largeHero,
         padding: padding,
       );
     }
@@ -445,13 +415,11 @@ class _StreamsListState extends State<StreamsList>
     ];
     final unpinned = _unpinned(settings);
     final heroAll = settings.largeStreamCard;
-    final heroFirst = settings.showThumbnails;
     var entrance = 0;
     Widget enter(Widget child) =>
         StaggeredEntrance(index: entrance++, child: child);
 
     Widget section(List<StreamTwitch> streams, {required bool isPinned}) {
-      final first = isPinned || pinned.isEmpty;
       return SliverList.builder(
         itemCount: streams.length,
         itemBuilder: (context, index) {
@@ -463,7 +431,7 @@ class _StreamsListState extends State<StreamsList>
                 streams[index],
                 settings: settings,
                 pinned: isPinned,
-                hero: heroAll || (heroFirst && first && index == 0),
+                hero: heroAll,
               ),
             ),
           );
@@ -472,8 +440,15 @@ class _StreamsListState extends State<StreamsList>
     }
 
     return [
-      if (_continueWatching case final shelf?)
-        SliverToBoxAdapter(child: enter(ContinueWatchingShelf(store: shelf))),
+      SliverToBoxAdapter(
+        child: enter(
+          Observer(
+            builder: (context) => FollowedCategoriesSection(
+              categories: _listStore.followedCategories,
+            ),
+          ),
+        ),
+      ),
       SliverToBoxAdapter(
         child: enter(
           _LiveNowHeader(
@@ -488,7 +463,7 @@ class _StreamsListState extends State<StreamsList>
         SliverToBoxAdapter(child: _Eyebrow(context.l10n.streamListAll)),
       ],
       section(unpinned, isPinned: false),
-      ..._followingTail(context, settings, chipsShown: false),
+      ..._followingTail(context, settings, chipsShown: true),
     ];
   }
 
@@ -582,11 +557,6 @@ class _StreamsListState extends State<StreamsList>
     ];
     final unpinned = _unpinned(settings);
     final all = [...pinned, ...unpinned];
-    final heroStream = settings.showThumbnails && all.isNotEmpty
-        ? all.first
-        : null;
-    final shelf = _continueWatching;
-    final categories = _listStore.followedCategories;
     final padding = MediaQuery.paddingOf(context);
     final gutter = EdgeInsets.only(
       left: OnsetSpacing.gutterTablet + padding.left,
@@ -621,78 +591,22 @@ class _StreamsListState extends State<StreamsList>
           },
         );
 
-    final restPinned = [
-      for (final stream in pinned)
-        if (stream != heroStream) stream,
-    ];
-    final restUnpinned = [
-      for (final stream in unpinned)
-        if (stream != heroStream) stream,
-    ];
-
     return [
-      if (heroStream != null)
-        SliverPadding(
-          padding: gutter.copyWith(top: 22),
-          sliver: SliverToBoxAdapter(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final heroWidth = math.min(640.0, constraints.maxWidth * 0.55);
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 24,
-                  children: [
-                    SizedBox(
-                      width: heroWidth,
-                      child: StaggeredEntrance(
-                        index: 0,
-                        child: Observer(
-                          builder: (context) => _card(
-                            heroStream,
-                            settings: settings,
-                            pinned: pinned.contains(heroStream),
-                            hero: true,
-                            largeHero: true,
-                            padding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: StaggeredEntrance(
-                        index: 1,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 14,
-                          children: [
-                            if (shelf != null)
-                              ContinueWatchingColumn(store: shelf),
-                            FollowedCategoryChips(categories: categories),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        )
-      else if (shelf != null)
-        SliverPadding(
-          padding: const EdgeInsets.only(top: 16),
-          sliver: SliverToBoxAdapter(
-            child: StaggeredEntrance(
-              index: 0,
-              child: ContinueWatchingShelf(store: shelf),
+      SliverToBoxAdapter(
+        child: StaggeredEntrance(
+          index: 0,
+          child: Observer(
+            builder: (context) => FollowedCategoriesSection(
+              categories: _listStore.followedCategories,
             ),
           ),
         ),
+      ),
       SliverPadding(
-        padding: gutter.copyWith(top: heroStream != null ? 26 : 8),
+        padding: gutter.copyWith(top: 8),
         sliver: SliverToBoxAdapter(
           child: StaggeredEntrance(
-            index: 2,
+            index: 1,
             child: _LiveNowHeader(
               count: all.length,
               settingsStore: settings,
@@ -701,18 +615,17 @@ class _StreamsListState extends State<StreamsList>
           ),
         ),
       ),
-      if (restPinned.isNotEmpty) ...[
+      if (pinned.isNotEmpty) ...[
         SliverToBoxAdapter(child: _Eyebrow(context.l10n.streamListPinned)),
-        grid(restPinned, isPinned: true),
+        grid(pinned, isPinned: true),
+        if (unpinned.isNotEmpty)
+          SliverToBoxAdapter(child: _Eyebrow(context.l10n.streamListAll)),
       ],
-      if (restPinned.isNotEmpty ||
-          (pinned.isNotEmpty && restUnpinned.isNotEmpty))
-        SliverToBoxAdapter(child: _Eyebrow(context.l10n.streamListAll)),
-      grid(restUnpinned, isPinned: false),
+      grid(unpinned, isPinned: false),
       ..._followingTail(
         context,
         settings,
-        chipsShown: heroStream != null && categories.isNotEmpty,
+        chipsShown: true,
       ),
     ];
   }
@@ -780,20 +693,12 @@ class _StreamsListState extends State<StreamsList>
     final heroAll = settings.largeStreamCard && thumbnails;
     if (_following && !large) {
       return [
-        if (_continueWatching case final shelf?)
-          SliverToBoxAdapter(
-            child: Observer(
-              builder: (context) => shelf.loading
-                  ? const ContinueWatchingSkeleton()
-                  : ContinueWatchingShelf(store: shelf),
-            ),
-          ),
         const SliverToBoxAdapter(child: _LiveNowHeaderSkeleton()),
         SliverList.builder(
-          itemCount: 5,
+          itemCount: 6,
           itemBuilder: (context, index) => StaggeredEntrance(
             index: index,
-            child: (heroAll || (thumbnails && index == 0))
+            child: heroAll
                 ? const HeroCardSkeleton()
                 : FeedRowSkeleton(
                     showThumbnail: thumbnails,
@@ -831,40 +736,11 @@ class _StreamsListState extends State<StreamsList>
             gutter: gutter,
           );
     return [
-      if (_following && thumbnails)
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            OnsetSpacing.gutterTablet + padding.left,
-            22,
-            OnsetSpacing.gutterTablet + padding.right,
-            0,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: LayoutBuilder(
-              builder: (context, constraints) => Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 24,
-                children: [
-                  SizedBox(
-                    width: math.min(640.0, constraints.maxWidth * 0.55),
-                    child: const AspectRatio(
-                      aspectRatio: 640 / 330,
-                      child: SkeletonLoader(
-                        borderRadius: BorderRadius.all(Radius.circular(22)),
-                      ),
-                    ),
-                  ),
-                  const Expanded(child: _ShelfColumnSkeleton()),
-                ],
-              ),
-            ),
-          ),
-        ),
       if (_following)
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
             OnsetSpacing.gutterTablet + padding.left,
-            26,
+            16,
             OnsetSpacing.gutterTablet + padding.right,
             0,
           ),
@@ -1274,59 +1150,6 @@ class _LiveNowHeaderSkeleton extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// The tablet's shelf column, loading.
-class _ShelfColumnSkeleton extends StatelessWidget {
-  const _ShelfColumnSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget row(double width) => Row(
-      spacing: 14,
-      children: [
-        const SkeletonLoader(
-          width: 210,
-          height: 118,
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 9,
-            children: [
-              SkeletonText(height: 13, minWidth: width, maxWidth: width),
-              const SkeletonLoader(width: 140, height: 11),
-            ],
-          ),
-        ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 14,
-      children: [
-        const SkeletonLoader(width: 170, height: 16),
-        row(200),
-        row(170),
-        const Row(
-          spacing: 10,
-          children: [
-            SkeletonLoader(
-              width: 96,
-              height: 32,
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-            ),
-            SkeletonLoader(
-              width: 150,
-              height: 32,
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

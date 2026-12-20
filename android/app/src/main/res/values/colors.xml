@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#D0F020</color>
+    <color name="ic_launcher_background">#111116</color>
     <!-- The ONSET ground (OnsetTokens.backgroundDark): the splash, before
          and from Android 12, and the launch intro all sit on it. -->
     <color name="launch_background">#0A0A0A</color>

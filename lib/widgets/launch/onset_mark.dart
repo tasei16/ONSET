@@ -27,7 +27,7 @@ abstract final class OnsetMark {
   /// The icon's own ground (the mean of its outer band, printed by the
   /// tool): the tile's fill behind the image, so the intro's dot grows in
   /// the icon's lime and the icon comes in over it without an edge.
-  static const ground = Color(0xFFD6F427);
+  static const ground = Color(0xFF111116);
 
   /// The bundled families, by the tile side they are sized for.
   static const _families = [30, 52, 72];
