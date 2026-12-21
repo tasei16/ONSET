@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/apis/twitch_api.dart';
+import 'package:onset/apis/twitch_directory_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/category.dart';
 import 'package:onset/screens/home/shell/shell_pages.dart';
 import 'package:onset/screens/home/stores/home_store.dart';
 import 'package:onset/screens/home/stream_list/stores/stream_list_store.dart';
 import 'package:onset/screens/home/stream_list/stream_card_parts.dart';
+import 'package:onset/screens/home/stream_list/stream_sort_button.dart';
 import 'package:onset/screens/home/stream_list/streams_list.dart';
 import 'package:onset/screens/home/top/categories/categories.dart';
 import 'package:onset/screens/home/top/categories/category_streams.dart';
@@ -16,7 +18,6 @@ import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/motion/motion.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
-import 'package:onset/widgets/recommendations/recommended_channels.dart';
 import 'package:provider/provider.dart';
 
 /// The shell's Browse section:
@@ -216,19 +217,30 @@ class _CategoryPane extends StatelessWidget {
 }
 
 /// Browse's "Live channels": the top streams with every list behaviour
-/// (language, hidden labels, paging, refresh); on a tablet under "Live
-/// channels across Twitch", as tiles.
-class _LiveChannels extends StatelessWidget {
+/// (language, hidden labels, paging, refresh) and sorting (viewers high to
+/// low, recommended).
+class _LiveChannels extends StatefulWidget {
   const _LiveChannels({required this.controller});
 
   final ScrollController controller;
 
   @override
+  State<_LiveChannels> createState() => _LiveChannelsState();
+}
+
+class _LiveChannelsState extends State<_LiveChannels> {
+  static const _sortOptions = [StreamSort.viewersHigh, StreamSort.recommended];
+  var _sort = StreamSort.viewersHigh;
+
+  @override
   Widget build(BuildContext context) {
     final large = context.isLargeScreen;
+    final padding = MediaQuery.paddingOf(context);
+    final gutter = large ? OnsetSpacing.gutterTablet : OnsetSpacing.gutterPhone;
     return StreamsList(
       listType: ListType.top,
-      scrollController: controller,
+      sort: _sort,
+      scrollController: widget.controller,
       leadingSlivers: [
         if (large)
           const SliverPadding(
@@ -242,7 +254,25 @@ class _LiveChannels extends StatelessWidget {
           )
         else
           const SliverToBoxAdapter(child: SizedBox(height: 8)),
-        const SliverToBoxAdapter(child: RecommendationsShelf()),
+        SliverPadding(
+          padding: EdgeInsets.only(
+            left: gutter + padding.left,
+            right: gutter + padding.right,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StreamSortButton(
+                sort: _sort,
+                options: _sortOptions,
+                onSort: (next) {
+                  if (next == _sort) return;
+                  setState(() => _sort = next);
+                },
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

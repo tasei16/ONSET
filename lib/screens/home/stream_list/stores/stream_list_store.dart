@@ -426,10 +426,17 @@ abstract class ListStoreBase with Store {
           );
           break;
         case ListType.top:
-          newStreams = await twitchApi.getTopStreams(
-            cursor: _streamsCursor,
-            language: streamLanguageOrAll(effectiveLanguage),
-          );
+          final directory = directoryService;
+          newStreams = sort == StreamSort.viewersHigh || directory == null
+              ? await twitchApi.getTopStreams(
+                  cursor: _streamsCursor,
+                  language: streamLanguageOrAll(effectiveLanguage),
+                )
+              : await directory.getTopStreams(
+                  sort: sort,
+                  language: streamLanguageOrAll(effectiveLanguage),
+                  authToken: authStore.twitchWebToken,
+                );
           break;
         case ListType.category:
           final directory = directoryService;

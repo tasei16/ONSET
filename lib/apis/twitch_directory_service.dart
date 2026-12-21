@@ -61,6 +61,40 @@ class TwitchDirectoryService extends BaseApiClient {
       'streams(first: \$first, options: \$options) { edges { node { '
       '$_streamFields } } } }';
 
+  static const _topQuery =
+      'query TopStreams(\$first: Int, \$options: StreamOptions) { '
+      'streams(first: \$first, options: \$options) { edges { node { '
+      '$_streamFields } } } }';
+
+  /// Live streams across Twitch in [sort] order, in [language].
+  /// Passes [authToken] when available so Twitch's RELEVANCE order can
+  /// personalise results, falling back anonymously if that fails.
+  Future<StreamsTwitch> getTopStreams({
+    required StreamSort sort,
+    String language = '',
+    String? authToken,
+  }) async {
+    final variables = <String, Object>{
+      'first': categoryPageSize,
+      'options': _options(sort, language),
+    };
+    if (authToken != null && authToken.isNotEmpty) {
+      try {
+        final (:data, :errors) = await _gql(
+          'TopStreams',
+          _topQuery,
+          variables,
+          authToken: authToken,
+        );
+        return _streams(data['streams'], errors, language);
+      } catch (_) {
+        // Fall back to anonymous GQL if the web token is stale or rejected.
+      }
+    }
+    final (:data, :errors) = await _gql('TopStreams', _topQuery, variables);
+    return _streams(data['streams'], errors, language);
+  }
+
   /// Live streams of the category [gameId] in [sort] order, in [language]
   /// (a Helix code; '' or 'other' is every language).
   Future<StreamsTwitch> getCategoryStreams({
@@ -228,11 +262,16 @@ class TwitchDirectoryService extends BaseApiClient {
   Future<({Map<dynamic, dynamic> data, String errors})> _gql(
     String operationName,
     String query,
-    Map<String, Object> variables,
-  ) async {
+    Map<String, Object> variables, {
+    String? authToken,
+  }) async {
     final Object? body = await post<dynamic>(
       kTwitchGqlUrl,
-      headers: {'Client-ID': kTwitchWebClientId},
+      headers: {
+        'Client-ID': kTwitchWebClientId,
+        if (authToken != null && authToken.isNotEmpty)
+          'Authorization': 'OAuth $authToken',
+      },
       data: {
         'operationName': operationName,
         'query': query,

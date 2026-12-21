@@ -127,8 +127,9 @@ class _StreamsListState extends State<StreamsList>
       sort: widget.sort,
       directoryService:
           widget.listType == ListType.category ||
-              widget.listType == ListType.tag
-          ? context.read<TwitchDirectoryService>()
+              widget.listType == ListType.tag ||
+              widget.listType == ListType.top
+          ? context.read<TwitchDirectoryService?>()
           : null,
       scrollController: widget.scrollController ?? _scrollController,
       hypeTrainService: _following
