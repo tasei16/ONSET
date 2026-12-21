@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:onset/apis/base_api_client.dart';
@@ -33,7 +35,19 @@ enum StreamSort {
 /// Only the first answer is available: cursor paging is integrity-gated for
 /// anonymous clients (verified 2026-10-13), so the lists carry no cursor.
 class TwitchDirectoryService extends BaseApiClient {
-  TwitchDirectoryService(Dio dio) : super(dio, '');
+  TwitchDirectoryService(Dio dio, {String? deviceId})
+    : _deviceId = deviceId ?? _generateDeviceId(),
+      super(dio, '');
+
+  final String _deviceId;
+
+  static String _generateDeviceId() {
+    final rng = Random.secure();
+    return List.generate(
+      32,
+      (_) => rng.nextInt(16).toRadixString(16),
+    ).join();
+  }
 
   /// The most streams one answer holds (larger `first` values are refused).
   static const categoryPageSize = 100;
@@ -69,22 +83,25 @@ class TwitchDirectoryService extends BaseApiClient {
 
   /// Live streams across Twitch in [sort] order, in [language].
   /// Root `streams` enforces `1 <= first <= 30`.
-  /// Passes [authToken] and `recommendationsContext` for `RELEVANCE` so Twitch
-  /// can personalise results, falling back anonymously if that fails.
+  /// Twitch's `RELEVANCE` ranker requires an `X-Device-ID` header (without it,
+  /// Twitch silently falls back to `VIEWER_COUNT` order). Also passes
+  /// [authToken] and `recommendationsContext` for `RELEVANCE` so Twitch can
+  /// personalise results, falling back anonymously if the token is rejected.
   Future<StreamsTwitch> getTopStreams({
     required StreamSort sort,
     String language = '',
     String? authToken,
   }) async {
+    final isRecommended = sort == StreamSort.recommended;
     final options = <String, Object>{
       ..._options(sort, language),
-      if (sort == StreamSort.recommended)
-        'recommendationsContext': {'platform': 'web'},
+      if (isRecommended) 'recommendationsContext': {'platform': 'web'},
     };
     final variables = <String, Object>{
       'first': topPageSize,
       'options': options,
     };
+    final deviceId = isRecommended ? _deviceId : null;
     if (authToken != null && authToken.isNotEmpty) {
       try {
         final (:data, :errors) = await _gql(
@@ -92,13 +109,19 @@ class TwitchDirectoryService extends BaseApiClient {
           _topQuery,
           variables,
           authToken: authToken,
+          deviceId: deviceId,
         );
         return _streams(data['streams'], errors, language);
       } catch (_) {
         // Fall back to anonymous GQL if the web token is stale or rejected.
       }
     }
-    final (:data, :errors) = await _gql('TopStreams', _topQuery, variables);
+    final (:data, :errors) = await _gql(
+      'TopStreams',
+      _topQuery,
+      variables,
+      deviceId: deviceId,
+    );
     return _streams(data['streams'], errors, language);
   }
 
@@ -112,11 +135,20 @@ class TwitchDirectoryService extends BaseApiClient {
     if (!_numericId.hasMatch(gameId)) {
       throw ArgumentError.value(gameId, 'gameId', 'Not a category id');
     }
-    final (:data, :errors) = await _gql('DirectoryStreams', _categoryQuery, {
-      'id': gameId,
-      'first': categoryPageSize,
-      'options': _options(sort, language),
-    });
+    final (:data, :errors) = await _gql(
+      'DirectoryStreams',
+      _categoryQuery,
+      {
+        'id': gameId,
+        'first': categoryPageSize,
+        'options': {
+          ..._options(sort, language),
+          if (sort == StreamSort.recommended)
+            'recommendationsContext': {'platform': 'web'},
+        },
+      },
+      deviceId: sort == StreamSort.recommended ? _deviceId : null,
+    );
     final game = data['game'];
     if (game is! Map) {
       if (errors.isNotEmpty) throw DirectoryApiException(errors);
@@ -271,11 +303,13 @@ class TwitchDirectoryService extends BaseApiClient {
     String query,
     Map<String, Object> variables, {
     String? authToken,
+    String? deviceId,
   }) async {
     final Object? body = await post<dynamic>(
       kTwitchGqlUrl,
       headers: {
         'Client-ID': kTwitchWebClientId,
+        if (deviceId != null && deviceId.isNotEmpty) 'X-Device-ID': deviceId,
         if (authToken != null && authToken.isNotEmpty)
           'Authorization': 'OAuth $authToken',
       },

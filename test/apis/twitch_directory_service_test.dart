@@ -487,6 +487,10 @@ void main() {
       final request = requests.single;
       expect(request.headers['Client-ID'], kTwitchWebClientId);
       expect(request.headers['Authorization'], 'OAuth secret-web-token');
+      expect(
+        request.headers['X-Device-ID'],
+        matches(RegExp(r'^[0-9a-f]{32}$')),
+      );
       expect(sent()['operationName'], 'TopStreams');
       expect(sent()['variables'], {
         'first': 30,
