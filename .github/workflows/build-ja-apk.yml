@@ -73,17 +73,22 @@ jobs:
           TOKEN_PROXY_URL: ${{ vars.TOKEN_PROXY_URL }}
         run: |
           BUILD=$((2000 + GITHUB_RUN_NUMBER))
-          echo "Building arm64 APK with build-number=$BUILD"
+          VERSION=$(grep '^version:' pubspec.yaml | head -n 1 | awk '{print $2}' | cut -d+ -f1)
+          DATE=$(TZ=Asia/Tokyo date +%Y%m%d)
+          APK_NAME="ONSET_ja_v${VERSION}_b${BUILD}_${DATE}.apk"
+          echo "Building ${APK_NAME} (build-number=${BUILD})"
           flutter build apk --release \
             --target-platform android-arm64 \
             --build-number="$BUILD" \
             --dart-define=CLIENT_ID="$CLIENT_ID" \
             --dart-define=TOKEN_PROXY_URL="$TOKEN_PROXY_URL"
-          cp build/app/outputs/flutter-apk/app-release.apk onset-ja-arm64.apk
+          mkdir -p dist_apk
+          cp build/app/outputs/flutter-apk/app-release.apk "dist_apk/${APK_NAME}"
+          ls -lh dist_apk/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: onset-ja-arm64
-          path: onset-ja-arm64.apk
+          path: dist_apk/*.apk
           retention-days: 14
