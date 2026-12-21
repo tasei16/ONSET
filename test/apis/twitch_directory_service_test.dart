@@ -441,4 +441,61 @@ void main() {
       expect(page.data.single.language, 'other');
     });
   });
+
+  group('top streams', () {
+    test('uses first=30, recommendationsContext and authToken for recommended', () async {
+      reply({
+        'data': {
+          'streams': {
+            'edges': [
+              {
+                'node': {
+                  'id': '1',
+                  'title': 'Recommended stream',
+                  'viewersCount': 420,
+                  'createdAt': '2026-10-13T23:33:15Z',
+                  'type': 'live',
+                  'language': 'ja',
+                  'freeformTags': [
+                    {'name': 'Japanese'},
+                  ],
+                  'broadcaster': {
+                    'id': '12345',
+                    'login': 'rec_streamer',
+                    'displayName': 'RecStreamer',
+                  },
+                  'game': {
+                    'id': '509658',
+                    'name': 'Just Chatting',
+                    'displayName': 'Just Chatting',
+                  },
+                },
+              },
+            ],
+          },
+        },
+      });
+
+      final page = await service.getTopStreams(
+        sort: StreamSort.recommended,
+        language: 'ja',
+        authToken: 'secret-web-token',
+      );
+
+      expect(page.data, hasLength(1));
+      expect(page.data.single.userLogin, 'rec_streamer');
+      final request = requests.single;
+      expect(request.headers['Client-ID'], kTwitchWebClientId);
+      expect(request.headers['Authorization'], 'OAuth secret-web-token');
+      expect(sent()['operationName'], 'TopStreams');
+      expect(sent()['variables'], {
+        'first': 30,
+        'options': {
+          'sort': 'RELEVANCE',
+          'broadcasterLanguages': ['JA'],
+          'recommendationsContext': {'platform': 'web'},
+        },
+      });
+    });
+  });
 }

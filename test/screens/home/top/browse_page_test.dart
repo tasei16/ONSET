@@ -17,6 +17,7 @@ import 'package:onset/models/user.dart';
 import 'package:onset/screens/home/stores/home_store.dart';
 import 'package:onset/screens/home/stream_list/stores/stream_list_store.dart';
 import 'package:onset/screens/home/stream_list/stream_card.dart';
+import 'package:onset/screens/home/stream_list/stream_sort_button.dart';
 import 'package:onset/screens/home/stream_list/streams_list.dart';
 import 'package:onset/screens/home/top/browse_page.dart';
 import 'package:onset/screens/home/top/categories/categories.dart';
@@ -533,6 +534,37 @@ void main() {
         });
       }
     }
+  });
+
+  testWidgets('live channels switches between viewersHigh and recommended', (
+    tester,
+  ) async {
+    when(
+      () => directory.getTopStreams(
+        sort: any(named: 'sort'),
+        language: any(named: 'language'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).thenAnswer((_) async => StreamsTwitch([_stream('99', '509658')], {}));
+
+    await pump(tester);
+    runInActionTab(home, BrowseTab.live);
+    await settle(tester);
+    expect(find.text('Title 1'), findsOneWidget);
+
+    await tester.tap(find.byType(StreamSortButton));
+    await settle(tester);
+    await tester.tap(find.text('Recommended'));
+    await settle(tester);
+
+    verify(
+      () => directory.getTopStreams(
+        sort: StreamSort.recommended,
+        language: any(named: 'language'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).called(1);
+    expect(find.text('Title 99'), findsOneWidget);
   });
 }
 

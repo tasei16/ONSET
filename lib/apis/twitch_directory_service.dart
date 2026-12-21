@@ -38,6 +38,7 @@ class TwitchDirectoryService extends BaseApiClient {
   /// The most streams one answer holds (larger `first` values are refused).
   static const categoryPageSize = 100;
   static const tagPageSize = 30;
+  static const topPageSize = 30;
 
   static final _numericId = RegExp(r'^[0-9]{1,20}$');
   static final _login = RegExp(r'^[a-zA-Z0-9_]{1,25}$');
@@ -67,16 +68,22 @@ class TwitchDirectoryService extends BaseApiClient {
       '$_streamFields } } } }';
 
   /// Live streams across Twitch in [sort] order, in [language].
-  /// Passes [authToken] when available so Twitch's RELEVANCE order can
-  /// personalise results, falling back anonymously if that fails.
+  /// Root `streams` enforces `1 <= first <= 30`.
+  /// Passes [authToken] and `recommendationsContext` for `RELEVANCE` so Twitch
+  /// can personalise results, falling back anonymously if that fails.
   Future<StreamsTwitch> getTopStreams({
     required StreamSort sort,
     String language = '',
     String? authToken,
   }) async {
+    final options = <String, Object>{
+      ..._options(sort, language),
+      if (sort == StreamSort.recommended)
+        'recommendationsContext': {'platform': 'web'},
+    };
     final variables = <String, Object>{
-      'first': categoryPageSize,
-      'options': _options(sort, language),
+      'first': topPageSize,
+      'options': options,
     };
     if (authToken != null && authToken.isNotEmpty) {
       try {

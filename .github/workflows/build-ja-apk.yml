@@ -60,6 +60,9 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      - name: Run targeted Browse and directory tests
+        run: flutter test test/apis/twitch_directory_service_test.dart test/screens/home/top/browse_page_test.dart
+
       - name: Run localization and guard tests
         if: ${{ inputs.run_tests }}
         run: flutter test test/l10n test/guards test/screens/onboarding/onboarding_language_test.dart
