@@ -345,6 +345,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => ClipPage(
+          hasMore: false,
           items: [
             makeClip(
               'rec-fresh',
@@ -370,6 +371,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => ClipPage(
+          hasMore: false,
           items: [
             makeClip(
               'cat-fresh',
