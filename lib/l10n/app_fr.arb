@@ -2324,5 +2324,20 @@
   "chatBanUser": "Bannir {name}",
   "modToolsSwipeToModerate": "Glisser pour modérer",
   "modToolsSwipeToModerateDetail": "À gauche pour supprimer, à droite pour TO l’auteur.",
-  "modToolsSwipeTimeoutLength": "Durée du TO en glissant à droite"
+  "modToolsSwipeTimeoutLength": "Durée du TO en glissant à droite",
+  "settingsUiVisibility": "Affichage de l’interface",
+  "settingsShowFollowedCategories": "Afficher les catégories suivies",
+  "settingsShowFollowedVideos": "Afficher les vidéos suivies",
+  "settingsShowOfflineChannels": "Afficher les chaînes hors ligne",
+  "settingsShowStreamFilterChips": "Afficher les filtres rapides",
+  "settingsShowClipButton": "Afficher le bouton de clip",
+  "settingsShowVideosButton": "Afficher le bouton des vidéos",
+  "settingsShowShareButton": "Afficher le bouton de partage",
+  "settingsShowPipButton": "Afficher le bouton Picture-in-picture",
+  "settingsShowRefreshButton": "Afficher le bouton d’actualisation",
+  "settingsShowLiveStats": "Afficher la durée et les spectateurs",
+  "settingsFullscreenSwipeGestures": "Gestes en plein écran",
+  "settingsFullscreenSwipeGesturesDetail": "Glissez verticalement à gauche pour la luminosité et à droite pour le volume.",
+  "settingsHidePinnedInFullscreen": "Masquer les messages épinglés en plein écran",
+  "settingsHidePinnedInFullscreenDetail": "Masque les messages épinglés du chat pendant la lecture en plein écran."
 }

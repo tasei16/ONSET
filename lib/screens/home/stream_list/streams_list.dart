@@ -283,17 +283,22 @@ class _StreamsListState extends State<StreamsList>
             // worth a look most when nobody is live, and they load on their
             // own: they stay when the live list failed.
             if (_following) ...[
-              SliverToBoxAdapter(
-                child: StaggeredEntrance(
-                  index: 0,
-                  child: FollowedCategoriesSection(
-                    categories: _listStore.followedCategories,
+              if (settingsStore.showFollowedCategories)
+                SliverToBoxAdapter(
+                  child: StaggeredEntrance(
+                    index: 0,
+                    child: FollowedCategoriesSection(
+                      categories: _listStore.followedCategories,
+                    ),
                   ),
                 ),
-              ),
-              const SliverToBoxAdapter(
-                child: StaggeredEntrance(index: 1, child: FollowedVideosTile()),
-              ),
+              if (settingsStore.showFollowedVideos)
+                const SliverToBoxAdapter(
+                  child: StaggeredEntrance(
+                    index: 1,
+                    child: FollowedVideosTile(),
+                  ),
+                ),
             ],
             SliverFillRemaining(
               hasScrollBody: false,
@@ -329,7 +334,9 @@ class _StreamsListState extends State<StreamsList>
               slivers: [
                 SliverTopPadding(extraTopPadding: _extraTopPadding),
                 ...widget.leadingSlivers,
-                _filters,
+                if (settingsStore.showStreamFilterChips ||
+                    _listStore.isFiltered)
+                  _filters,
                 ...slivers,
                 // Room for the bottom navigation bar.
                 const SliverBottomPadding(),
@@ -441,15 +448,16 @@ class _StreamsListState extends State<StreamsList>
     }
 
     return [
-      SliverToBoxAdapter(
-        child: enter(
-          Observer(
-            builder: (context) => FollowedCategoriesSection(
-              categories: _listStore.followedCategories,
+      if (settings.showFollowedCategories)
+        SliverToBoxAdapter(
+          child: enter(
+            Observer(
+              builder: (context) => FollowedCategoriesSection(
+                categories: _listStore.followedCategories,
+              ),
             ),
           ),
         ),
-      ),
       SliverToBoxAdapter(
         child: enter(
           _LiveNowHeader(
@@ -483,8 +491,9 @@ class _StreamsListState extends State<StreamsList>
   }) {
     final large = context.isLargeScreen;
     return [
-      const SliverToBoxAdapter(child: FollowedVideosTile()),
-      if (!chipsShown)
+      if (settings.showFollowedVideos)
+        const SliverToBoxAdapter(child: FollowedVideosTile()),
+      if (!chipsShown && settings.showFollowedCategories)
         SliverToBoxAdapter(
           child: Observer(
             builder: (context) => FollowedCategoriesSection(
@@ -492,48 +501,52 @@ class _StreamsListState extends State<StreamsList>
             ),
           ),
         ),
-      SliverToBoxAdapter(
-        child: Observer(
-          builder: (context) => ExpandableSectionHeader(
-            context.l10n.streamOffline,
-            isFirst: true,
-            padding: EdgeInsets.fromLTRB(
-              (large ? OnsetSpacing.gutterTablet : OnsetSpacing.gutterPhone) +
-                  MediaQuery.paddingOf(context).left,
-              16,
-              (large ? OnsetSpacing.gutterTablet : OnsetSpacing.gutterPhone) +
-                  MediaQuery.paddingOf(context).right,
-              8,
+      if (settings.showOfflineChannels) ...[
+        SliverToBoxAdapter(
+          child: Observer(
+            builder: (context) => ExpandableSectionHeader(
+              context.l10n.streamOffline,
+              isFirst: true,
+              padding: EdgeInsets.fromLTRB(
+                (large ? OnsetSpacing.gutterTablet : OnsetSpacing.gutterPhone) +
+                    MediaQuery.paddingOf(context).left,
+                16,
+                (large ? OnsetSpacing.gutterTablet : OnsetSpacing.gutterPhone) +
+                    MediaQuery.paddingOf(context).right,
+                8,
+              ),
+              isExpanded: _listStore.isOfflineChannelsExpanded,
+              onToggle: () => _listStore.isOfflineChannelsExpanded =
+                  !_listStore.isOfflineChannelsExpanded,
             ),
-            isExpanded: _listStore.isOfflineChannelsExpanded,
-            onToggle: () => _listStore.isOfflineChannelsExpanded =
-                !_listStore.isOfflineChannelsExpanded,
           ),
         ),
-      ),
-      if (_listStore.isOfflineChannelsExpanded)
-        RowGridSliver(
-          itemCount: _listStore.offlineChannels.length,
-          columns: large ? _columns(context, minWidth: 360) : 1,
-          gutter: large ? OnsetSpacing.gutterTablet - 16 : 0,
-          gap: 0,
-          rowGap: 0,
-          itemBuilder: (context, index) {
-            // Load more offline channels when nearing the end.
-            if (index > _listStore.offlineChannels.length - 5 &&
-                _listStore.hasMoreOfflineChannels) {
-              _listStore.getOfflineChannels();
-            }
-            return Observer(
-              builder: (context) => OfflineChannelCard(
-                key: ValueKey(_listStore.offlineChannels[index].broadcasterId),
-                channelInfo: _listStore.offlineChannels[index],
-                showPinOption: false,
-                isPinned: false,
-              ),
-            );
-          },
-        ),
+        if (_listStore.isOfflineChannelsExpanded)
+          RowGridSliver(
+            itemCount: _listStore.offlineChannels.length,
+            columns: large ? _columns(context, minWidth: 360) : 1,
+            gutter: large ? OnsetSpacing.gutterTablet - 16 : 0,
+            gap: 0,
+            rowGap: 0,
+            itemBuilder: (context, index) {
+              // Load more offline channels when nearing the end.
+              if (index > _listStore.offlineChannels.length - 5 &&
+                  _listStore.hasMoreOfflineChannels) {
+                _listStore.getOfflineChannels();
+              }
+              return Observer(
+                builder: (context) => OfflineChannelCard(
+                  key: ValueKey(
+                    _listStore.offlineChannels[index].broadcasterId,
+                  ),
+                  channelInfo: _listStore.offlineChannels[index],
+                  showPinOption: false,
+                  isPinned: false,
+                ),
+              );
+            },
+          ),
+      ],
     ];
   }
 
@@ -593,16 +606,17 @@ class _StreamsListState extends State<StreamsList>
         );
 
     return [
-      SliverToBoxAdapter(
-        child: StaggeredEntrance(
-          index: 0,
-          child: Observer(
-            builder: (context) => FollowedCategoriesSection(
-              categories: _listStore.followedCategories,
+      if (settings.showFollowedCategories)
+        SliverToBoxAdapter(
+          child: StaggeredEntrance(
+            index: 0,
+            child: Observer(
+              builder: (context) => FollowedCategoriesSection(
+                categories: _listStore.followedCategories,
+              ),
             ),
           ),
         ),
-      ),
       SliverPadding(
         padding: gutter.copyWith(top: 8),
         sliver: SliverToBoxAdapter(

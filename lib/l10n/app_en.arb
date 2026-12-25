@@ -13795,5 +13795,65 @@
   "modToolsSwipeTimeoutLength": "Timeout length for a right swipe",
   "@modToolsSwipeTimeoutLength": {
     "description": "Caption above the timeout lengths a moderator picks for the right swipe on a chat message, in the mod tools."
+  },
+  "settingsUiVisibility": "UI visibility",
+  "@settingsUiVisibility": {
+    "description": "Section title in General settings for toggling the visibility of UI elements."
+  },
+  "settingsShowFollowedCategories": "Show followed categories",
+  "@settingsShowFollowedCategories": {
+    "description": "Switch in General settings to show or hide the followed categories section on the Following tab."
+  },
+  "settingsShowFollowedVideos": "Show followed videos",
+  "@settingsShowFollowedVideos": {
+    "description": "Switch in General settings to show or hide the followed videos entry on the Following tab."
+  },
+  "settingsShowOfflineChannels": "Show offline channels",
+  "@settingsShowOfflineChannels": {
+    "description": "Switch in General settings to show or hide the offline channels section on the Following tab."
+  },
+  "settingsShowStreamFilterChips": "Show filter chips",
+  "@settingsShowStreamFilterChips": {
+    "description": "Switch in General settings to show or hide quick filter chips above stream lists."
+  },
+  "settingsShowClipButton": "Show clip button",
+  "@settingsShowClipButton": {
+    "description": "Switch in Video settings to show or hide the create-clip button in the player overlay."
+  },
+  "settingsShowVideosButton": "Show videos button",
+  "@settingsShowVideosButton": {
+    "description": "Switch in Video settings to show or hide the channel videos button in the player overlay."
+  },
+  "settingsShowShareButton": "Show share button",
+  "@settingsShowShareButton": {
+    "description": "Switch in Video settings to show or hide the share button in the landscape player overlay."
+  },
+  "settingsShowPipButton": "Show picture-in-picture button",
+  "@settingsShowPipButton": {
+    "description": "Switch in Video settings to show or hide the picture-in-picture button in the player overlay."
+  },
+  "settingsShowRefreshButton": "Show refresh button",
+  "@settingsShowRefreshButton": {
+    "description": "Switch in Video settings to show or hide the refresh button in the player overlay."
+  },
+  "settingsShowLiveStats": "Show uptime and viewer count",
+  "@settingsShowLiveStats": {
+    "description": "Switch in Video settings to show or hide stream uptime and viewer count on the player overlay."
+  },
+  "settingsFullscreenSwipeGestures": "Fullscreen swipe controls",
+  "@settingsFullscreenSwipeGestures": {
+    "description": "Switch in Video settings to enable vertical swipe gestures in fullscreen."
+  },
+  "settingsFullscreenSwipeGesturesDetail": "Swipe vertically on the left to adjust brightness, and on the right to adjust volume.",
+  "@settingsFullscreenSwipeGesturesDetail": {
+    "description": "Detail text under the fullscreen swipe controls switch in Video settings."
+  },
+  "settingsHidePinnedInFullscreen": "Hide pinned messages in fullscreen",
+  "@settingsHidePinnedInFullscreen": {
+    "description": "Switch in Chat settings to hide pinned chat messages while in fullscreen."
+  },
+  "settingsHidePinnedInFullscreenDetail": "Keeps pinned chat messages hidden while watching in fullscreen.",
+  "@settingsHidePinnedInFullscreenDetail": {
+    "description": "Detail text under the hide pinned messages in fullscreen switch in Chat settings."
   }
 }

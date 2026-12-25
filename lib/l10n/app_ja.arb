@@ -2324,5 +2324,20 @@
   "chatBanUser": "{name} を BAN",
   "modToolsSwipeToModerate": "スワイプでモデレート",
   "modToolsSwipeToModerateDetail": "左スワイプで削除、右スワイプで送信者をタイムアウトします。",
-  "modToolsSwipeTimeoutLength": "右スワイプ時のタイムアウト時間"
+  "modToolsSwipeTimeoutLength": "右スワイプ時のタイムアウト時間",
+  "settingsUiVisibility": "UIの表示",
+  "settingsShowFollowedCategories": "フォロー中のカテゴリを表示",
+  "settingsShowFollowedVideos": "フォロー中のビデオを表示",
+  "settingsShowOfflineChannels": "オフラインチャンネルを表示",
+  "settingsShowStreamFilterChips": "フィルターチップを表示",
+  "settingsShowClipButton": "クリップボタンを表示",
+  "settingsShowVideosButton": "ビデオ一覧ボタンを表示",
+  "settingsShowShareButton": "共有ボタンを表示",
+  "settingsShowPipButton": "ピクチャーインピクチャーボタンを表示",
+  "settingsShowRefreshButton": "再読み込みボタンを表示",
+  "settingsShowLiveStats": "配信時間と視聴者数を表示",
+  "settingsFullscreenSwipeGestures": "全画面スワイプ操作",
+  "settingsFullscreenSwipeGesturesDetail": "画面左側の上下スワイプで明るさ、右側の上下スワイプで音量を調整します。",
+  "settingsHidePinnedInFullscreen": "全画面時に固定コメントを非表示",
+  "settingsHidePinnedInFullscreenDetail": "全画面表示中はチャットの固定コメント（ピン留め）を非表示にします。"
 }

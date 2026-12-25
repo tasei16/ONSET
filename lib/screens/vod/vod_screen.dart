@@ -13,6 +13,7 @@ import 'package:onset/models/vod_chapter.dart';
 import 'package:onset/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:onset/screens/channel/video/audience_labels.dart';
 import 'package:onset/screens/channel/video/content_warning_gate.dart';
+import 'package:onset/screens/channel/video/fullscreen_swipe_controls.dart';
 import 'package:onset/screens/channel/video/live_progress.dart';
 import 'package:onset/screens/channel/video/overlay_common.dart';
 import 'package:onset/screens/channel/video/player_engine_resolver.dart';
@@ -35,7 +36,6 @@ import 'package:onset/screens/vod/widgets/vod_details_panel.dart';
 import 'package:onset/screens/vod/widgets/vod_error_view.dart';
 import 'package:onset/screens/vod/widgets/vod_info_strip.dart';
 import 'package:onset/screens/vod/widgets/vod_video.dart';
-import 'package:onset/services/cast_bridge.dart';
 import 'package:onset/services/network_metering.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/stores/mini_player_store.dart';
@@ -592,18 +592,6 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
     });
   }
 
-  CastMedia? _castMedia(IvsVodStore player, Vod vod) {
-    final url = player.playlistUrl;
-    if (url == null) return null;
-    return CastMedia(
-      url: url,
-      title: vod.title,
-      subtitle: vod.ownerDisplayName,
-      live: false,
-      start: player.position,
-    );
-  }
-
   /// Double-tap in landscape, like live: overlay → side column → hidden.
   void _cycleLandscapeChatMode() {
     HapticFeedback.lightImpact();
@@ -702,26 +690,30 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
                 ),
               );
             }
-            return VodOverlay(
-              controller: player,
-              media: PlayerMedia.vod(vod, context.l10n),
-              settings: _settings,
-              mutedSegments: _mutedSegments,
-              chapters: _chapters,
-              lockable: true,
-              castMedia: player is IvsVodStore
-                  ? () => _castMedia(player, vod)
-                  : null,
-              fillScreen: player is IvsVodStore ? _fillScreen : null,
-              onToggleFillScreen: player is IvsVodStore
-                  ? () => setState(() => _fillScreen = !_fillScreen)
-                  : null,
-              showChatOverlayButton:
-                  landscape && hasChat && _settings.fullScreen,
-              onCycleChatMode: landscape && hasChat
-                  ? _cycleLandscapeChatMode
-                  : null,
-              isLandscape: landscape,
+            return FullscreenSwipeControls(
+              enabled:
+                  Platform.isAndroid &&
+                  landscape &&
+                  _settings.fullScreen &&
+                  _settings.fullscreenSwipeGestures,
+              child: VodOverlay(
+                controller: player,
+                media: PlayerMedia.vod(vod, context.l10n),
+                settings: _settings,
+                mutedSegments: _mutedSegments,
+                chapters: _chapters,
+                lockable: true,
+                fillScreen: player is IvsVodStore ? _fillScreen : null,
+                onToggleFillScreen: player is IvsVodStore
+                    ? () => setState(() => _fillScreen = !_fillScreen)
+                    : null,
+                showChatOverlayButton:
+                    landscape && hasChat && _settings.fullScreen,
+                onCycleChatMode: landscape && hasChat
+                    ? _cycleLandscapeChatMode
+                    : null,
+                isLandscape: landscape,
+              ),
             );
           },
         ),

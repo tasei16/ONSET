@@ -52,16 +52,22 @@ jobs:
             echo "::warning::ANDROID_KEYSTORE_BASE64 not set; falling back to debug signing"
           fi
 
-      - name: Install dependencies and generate localizations
+      - name: Install dependencies and generate code
         run: |
           flutter pub get
           flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Analyze
         run: flutter analyze
 
-      - name: Run targeted Browse and directory tests
-        run: flutter test test/apis/twitch_directory_service_test.dart test/screens/home/top/browse_page_test.dart
+      - name: Run targeted tests
+        run: >
+          flutter test
+          test/apis/twitch_directory_service_test.dart
+          test/screens/home/top/browse_page_test.dart
+          test/screens/clips/stores/clips_feed_store_test.dart
+          test/screens/channel/video/fullscreen_swipe_controls_test.dart
 
       - name: Run localization and guard tests
         if: ${{ inputs.run_tests }}

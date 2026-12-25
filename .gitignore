@@ -81,3 +81,4 @@ firebase.json
 build_ja*/
 
 .keystore_backup/
+releases/

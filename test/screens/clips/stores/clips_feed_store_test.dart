@@ -1,10 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/twitch_clip_service.dart';
+import 'package:onset/apis/twitch_directory_service.dart';
+import 'package:onset/apis/twitch_followed_categories_service.dart';
 import 'package:onset/models/clip.dart';
+import 'package:onset/models/followed_category.dart';
+import 'package:onset/models/stream.dart';
 import 'package:onset/screens/clips/stores/clips_feed_store.dart';
 
 class MockClipService extends Mock implements TwitchClipService {}
+
+class MockDirectoryService extends Mock implements TwitchDirectoryService {}
+
+class MockFollowedCategoriesService extends Mock
+    implements TwitchFollowedCategoriesService {}
 
 Clip clip(String slug) => Clip(
   id: slug,
@@ -253,6 +262,144 @@ void main() {
       await store.retryMore();
       expect(store.endedOnError, isFalse);
       expect(store.clips.map((c) => c.slug), ['a', 'b']);
+    },
+  );
+
+  test(
+    'blends recommended channel and followed category clips ahead of top clips and preserves paging',
+    () async {
+      final directory = MockDirectoryService();
+      final categories = MockFollowedCategoriesService();
+      final now = DateTime.utc(2026, 10, 29, 12);
+
+      Clip makeClip(
+        String slug, {
+        required String broadcaster,
+        required int views,
+        required Duration age,
+      }) => Clip(
+        id: slug,
+        slug: slug,
+        title: 'Clip $slug',
+        viewCount: views,
+        createdAt: now.subtract(age),
+        durationSeconds: 30,
+        broadcasterId: broadcaster,
+        broadcasterLogin: broadcaster,
+        broadcasterDisplayName: broadcaster,
+      );
+
+      when(() => service.getTopClips(language: 'ja')).thenAnswer(
+        (_) async => ClipFeedPage(
+          items: [
+            makeClip(
+              'old-top',
+              broadcaster: 'topper',
+              views: 5000,
+              age: const Duration(days: 10),
+            ),
+          ],
+          cursor: 'c1',
+        ),
+      );
+      when(() => service.getTopClips(cursor: 'c1', language: 'ja')).thenAnswer(
+        (_) async => ClipFeedPage(
+          items: [
+            makeClip(
+              'next-page',
+              broadcaster: 'other',
+              views: 300,
+              age: const Duration(hours: 4),
+            ),
+          ],
+        ),
+      );
+
+      when(
+        () => directory.getTopStreams(
+          sort: StreamSort.recommended,
+          language: 'ja',
+          authToken: 'tok',
+        ),
+      ).thenAnswer(
+        (_) async => const StreamsTwitch([
+          StreamTwitch(
+            '1',
+            'rec_streamer',
+            'RecStreamer',
+            '10',
+            'Game',
+            'Live',
+            1000,
+            '2026-10-29T10:00:00Z',
+            '',
+          ),
+        ], {}),
+      );
+
+      when(
+        () => service.getChannelClips(
+          login: 'rec_streamer',
+          period: ClipPeriod.lastWeek,
+          sort: ClipSort.trending,
+        ),
+      ).thenAnswer(
+        (_) async => ClipPage(
+          items: [
+            makeClip(
+              'rec-fresh',
+              broadcaster: 'rec_streamer',
+              views: 800,
+              age: const Duration(hours: 2),
+            ),
+          ],
+        ),
+      );
+
+      when(
+        () => categories.getFollowedCategories(authToken: 'tok'),
+      ).thenAnswer(
+        (_) async => const [FollowedCategory(id: '99', name: 'FollowedGame')],
+      );
+
+      when(
+        () => service.getCategoryClips(
+          gameId: '99',
+          period: ClipPeriod.lastWeek,
+          sort: ClipSort.trending,
+        ),
+      ).thenAnswer(
+        (_) async => ClipPage(
+          items: [
+            makeClip(
+              'cat-fresh',
+              broadcaster: 'cat_streamer',
+              views: 600,
+              age: const Duration(hours: 3),
+            ),
+          ],
+        ),
+      );
+
+      final store = ClipsFeedStore(
+        clipService: service,
+        directoryService: directory,
+        followedCategoriesService: categories,
+        authTokenProvider: () => 'tok',
+        language: 'ja',
+        now: () => now,
+      );
+
+      await store.load();
+      expect(store.clips.first.slug, 'rec-fresh');
+      expect(
+        store.clips.map((c) => c.slug),
+        containsAll(['rec-fresh', 'cat-fresh', 'old-top']),
+      );
+      expect(store.hasMore, isTrue);
+
+      await store.loadMore();
+      expect(store.clips.map((c) => c.slug), contains('next-page'));
     },
   );
 }

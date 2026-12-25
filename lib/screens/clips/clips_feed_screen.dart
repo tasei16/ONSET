@@ -6,12 +6,15 @@ import 'package:flutter/material.dart' as material show Clip;
 import 'package:flutter/material.dart' hide Clip;
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mobx/mobx.dart';
+import 'package:onset/apis/twitch_directory_service.dart';
+import 'package:onset/apis/twitch_followed_categories_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/clip.dart';
 import 'package:onset/screens/clips/clip_screen.dart';
 import 'package:onset/screens/clips/stores/clip_player_store.dart';
 import 'package:onset/screens/clips/stores/clips_feed_store.dart';
 import 'package:onset/screens/home/stream_list/stream_card_parts.dart';
+import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 import 'package:onset/screens/vod/vod_time.dart';
 import 'package:onset/screens/vod/widgets/video_glyph.dart';
@@ -29,6 +32,7 @@ import 'package:onset/widgets/onset_cached_network_image.dart';
 import 'package:onset/widgets/profile_picture.dart';
 import 'package:onset/widgets/skeleton_loader.dart';
 import 'package:onset/widgets/state_views.dart';
+import 'package:provider/provider.dart';
 import 'package:simple_pip_mode/actions/pip_actions_layout.dart';
 import 'package:simple_pip_mode/pip_widget.dart';
 import 'package:simple_pip_mode/simple_pip.dart';
@@ -98,10 +102,21 @@ class ClipsFeedScreen extends StatefulWidget {
 class _ClipsFeedScreenState extends State<ClipsFeedScreen> {
   late final _settings = context.settingsStore;
   late final _miniPlayer = context.miniPlayerStore;
+  T? _maybeRead<T>() {
+    try {
+      return context.read<T?>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   late final ClipsFeedStore _store =
       widget.store ??
       ClipsFeedStore(
         clipService: context.twitchClipService,
+        directoryService: _maybeRead<TwitchDirectoryService>(),
+        followedCategoriesService: _maybeRead<TwitchFollowedCategoriesService>(),
+        authTokenProvider: () => _maybeRead<AuthStore>()?.twitchWebToken,
         language: _settings.streamLanguage,
       );
 

@@ -25,12 +25,10 @@ import 'package:onset/screens/home/top/categories/category_streams.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/channel_videos.dart';
 import 'package:onset/screens/vod/vod_screen.dart';
-import 'package:onset/services/cast_bridge.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/settings_lookup.dart';
-import 'package:onset/widgets/cast_button.dart';
 import 'package:onset/widgets/coach_mark.dart';
 import 'package:onset/widgets/motion/rolling_number.dart';
 import 'package:onset/widgets/motion/signal_ping.dart';
@@ -434,7 +432,7 @@ class VideoOverlay extends StatelessWidget {
                           ),
                         ),
                       ),
-                    videosButton,
+                    if (settingsStore.showVideosButton) videosButton,
                     if (fullScreen && landscape) chatOverlayButton,
                   ],
                 ),
@@ -469,7 +467,7 @@ class VideoOverlay extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    refreshButton,
+                    if (settingsStore.showRefreshButton) refreshButton,
                     // On iPad, hide the rotate button on the overlay
                     // Flutter doesn't allow programmatic rotation on iPad unless multitasking is disabled.
                     if (!isIPad()) rotateButton,
@@ -536,45 +534,35 @@ class VideoOverlay extends StatelessWidget {
                     )
                   else
                     const Spacer(),
-                  CreateClipButton(
-                    broadcasterId: streamInfo.userId,
-                    channelLogin: streamInfo.userLogin,
-                    channelName: getReadableName(
-                      streamInfo.userName,
-                      streamInfo.userLogin,
-                    ),
-                    gameName: streamInfo.gameName,
-                    color: _Over.text,
-                    icon: const PlayerGlyph(
-                      PlayerGlyphKind.clip,
+                  if (settingsStore.showClipButton)
+                    CreateClipButton(
+                      broadcasterId: streamInfo.userId,
+                      channelLogin: streamInfo.userLogin,
+                      channelName: getReadableName(
+                        streamInfo.userName,
+                        streamInfo.userLogin,
+                      ),
+                      gameName: streamInfo.gameName,
                       color: _Over.text,
-                      shadow: true,
+                      icon: const PlayerGlyph(
+                        PlayerGlyphKind.clip,
+                        color: _Over.text,
+                        shadow: true,
+                      ),
+                      // Lit while its panel is open.
+                      activeIcon: PlayerGlyph(
+                        PlayerGlyphKind.clip,
+                        color: context.onsetColors.live,
+                      ),
                     ),
-                    // Lit while its panel is open.
-                    activeIcon: PlayerGlyph(
-                      PlayerGlyphKind.clip,
-                      color: context.onsetColors.live,
-                    ),
-                  ),
-                  videosButton,
-                  if (landscape) shareButton,
+                  if (settingsStore.showVideosButton) videosButton,
+                  if (landscape && settingsStore.showShareButton) shareButton,
                   if (fullScreen && landscape) chatOverlayButton,
                   if (landscape) fillScreenButton,
-                  if (videoStore case final IvsVideoStore ivs)
-                    CastButton(
-                      media: () => liveCastMedia(ivs, streamInfo),
-                      onCastStarted: () {
-                        if (!ivs.paused) ivs.handlePausePlay();
-                      },
-                      onCastStopped: () {
-                        if (ivs.paused) ivs.handlePausePlay();
-                      },
-                    ),
                   if (!Platform.isIOS || isIPad())
                     if (Platform.isAndroid && videoStore is IvsVideoStore)
                       CoachMark(
                         feature: NewFeature.floatingPlayer,
-                        after: NewFeature.cast,
                         message: l.coachMarkPopOut,
                         child: videoSettingsButton,
                       )
@@ -610,27 +598,29 @@ class VideoOverlay extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: _LongPressListener(
-                      onLongPress: onLongPressStats,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _LiveStats(
-                          startedAt: streamInfo.startedAt,
-                          viewers: streamInfo.viewerCount,
-                          large: metrics.large,
-                          animate: videoStore.overlayVisible,
-                          onTapViewers: () =>
-                              _openChatters(context, streamInfo.userLogin),
-                        ),
-                      ),
-                    ),
+                    child: settingsStore.showLiveStats
+                        ? _LongPressListener(
+                            onLongPress: onLongPressStats,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _LiveStats(
+                                startedAt: streamInfo.startedAt,
+                                viewers: streamInfo.viewerCount,
+                                large: metrics.large,
+                                animate: videoStore.overlayVisible,
+                                onTapViewers: () =>
+                                    _openChatters(context, streamInfo.userLogin),
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
                   ),
                   // Portrait has no room for one more button next to the
                   // stream info; mute stays in the settings sheet there.
                   if (landscape) muteButton,
                   if (landscape && metrics.large) sideChatButton,
-                  pipButton,
-                  refreshButton,
+                  if (settingsStore.showPipButton) pipButton,
+                  if (settingsStore.showRefreshButton) refreshButton,
                   // On iPad, hide the rotate button on the overlay
                   // Flutter doesn't allow programmatic rotation on iPad unless multitasking is disabled.
                   if (!isIPad()) rotateButton,
@@ -1400,18 +1390,4 @@ class OfflineChannelMessage extends StatelessWidget {
       ),
     );
   }
-}
-
-CastMedia? liveCastMedia(IvsVideoStore player, StreamTwitch stream) {
-  final url = player.url;
-  if (url == null) return null;
-  return CastMedia(
-    url: url,
-    title: stream.title.trim(),
-    subtitle: getReadableName(stream.userName, stream.userLogin),
-    imageUrl: stream.thumbnailUrl
-        .replaceFirst('{width}', '1280')
-        .replaceFirst('{height}', '720'),
-    live: true,
-  );
 }

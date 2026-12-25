@@ -165,6 +165,50 @@ class VideoSettings extends StatelessWidget {
                   value: settingsStore.showLatency,
                   onChanged: (newValue) => settingsStore.showLatency = newValue,
                 ),
+                SettingsListSwitch(
+                  title: l.settingsShowClipButton,
+                  value: settingsStore.showClipButton,
+                  onChanged: (newValue) =>
+                      settingsStore.showClipButton = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowVideosButton,
+                  value: settingsStore.showVideosButton,
+                  onChanged: (newValue) =>
+                      settingsStore.showVideosButton = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowShareButton,
+                  value: settingsStore.showShareButton,
+                  onChanged: (newValue) =>
+                      settingsStore.showShareButton = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowPipButton,
+                  value: settingsStore.showPipButton,
+                  onChanged: (newValue) =>
+                      settingsStore.showPipButton = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowRefreshButton,
+                  value: settingsStore.showRefreshButton,
+                  onChanged: (newValue) =>
+                      settingsStore.showRefreshButton = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowLiveStats,
+                  value: settingsStore.showLiveStats,
+                  onChanged: (newValue) =>
+                      settingsStore.showLiveStats = newValue,
+                ),
+                if (android)
+                  SettingsListSwitch(
+                    title: l.settingsFullscreenSwipeGestures,
+                    subtitle: Text(l.settingsFullscreenSwipeGesturesDetail),
+                    value: settingsStore.fullscreenSwipeGestures,
+                    onChanged: (newValue) =>
+                        settingsStore.fullscreenSwipeGestures = newValue,
+                  ),
               ],
             ),
             SettingsGroup(

@@ -481,6 +481,13 @@ class _ChatSettingsState extends State<ChatSettings> {
                   onChanged: (newValue) =>
                       settingsStore.tapToCloseOverlayChat = newValue,
                 ),
+                SettingsListSwitch(
+                  title: l.settingsHidePinnedInFullscreen,
+                  subtitle: Text(l.settingsHidePinnedInFullscreenDetail),
+                  value: settingsStore.hidePinnedInFullscreen,
+                  onChanged: (newValue) =>
+                      settingsStore.hidePinnedInFullscreen = newValue,
+                ),
               ],
             ),
             SettingsGroup(

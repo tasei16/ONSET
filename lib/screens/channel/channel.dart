@@ -60,6 +60,7 @@ import 'package:onset/screens/channel/stream_end.dart';
 import 'package:onset/screens/channel/tablet_video_column.dart';
 import 'package:onset/screens/channel/video/content_warning_gate.dart';
 import 'package:onset/screens/channel/video/free_preview.dart';
+import 'package:onset/screens/channel/video/fullscreen_swipe_controls.dart';
 import 'package:onset/screens/channel/video/ivs_stats_panel.dart';
 import 'package:onset/screens/channel/video/ivs_video.dart';
 import 'package:onset/screens/channel/video/latency_pill.dart';
@@ -1142,7 +1143,10 @@ class _VideoChatState extends State<VideoChat>
     if (_videoStore.isInPipMode ||
         _videoStore.paused ||
         _pinching.value ||
-        !_contentGate.allowsLeaving) {
+        !_contentGate.allowsLeaving ||
+        (_chatTabsStore.settingsStore.fullScreen &&
+            _chatTabsStore.settingsStore.fullscreenSwipeGestures &&
+            _landscape)) {
       return;
     }
 
@@ -1548,13 +1552,26 @@ class _VideoChatState extends State<VideoChat>
     );
 
     // Landscape, the IVS picture can be pinched to fill or fit the screen.
-    final overlay = store is IvsVideoStore && context.isLandscape
+    final baseOverlay = store is IvsVideoStore && context.isLandscape
         ? PinchToFill(
             onPinch: store.setFillScreen,
             pinching: _pinching,
             child: overlayGestures,
           )
         : overlayGestures;
+
+    final overlay = Observer(
+      builder: (context) => FullscreenSwipeControls(
+        enabled:
+            Platform.isAndroid &&
+            settingsStore.fullscreenSwipeGestures &&
+            settingsStore.fullScreen &&
+            context.isLandscape &&
+            !_videoStore.isInPipMode,
+        pinching: _pinching,
+        child: baseOverlay,
+      ),
+    );
 
     // The latency stays over the video whether the controls show or not
     // (always readable, never under a menu), where

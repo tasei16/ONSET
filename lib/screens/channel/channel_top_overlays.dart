@@ -243,8 +243,13 @@ class _ChannelChatTopOverlayState extends State<ChannelChatTopOverlay> {
           // when they close. Not a gift bomb or an incoming raid: they last
           // seconds, so waiting for the details would mean never seeing
           // them.
+          final hidePinned =
+              settings.hidePinnedInFullscreen &&
+              settings.fullScreen &&
+              highlights?.current?.kind == HighlightKind.pinned;
           final showHighlights =
               highlights != null &&
+              !hidePinned &&
               (!(trainUp && hypeTrain!.expanded) ||
                   (highlights.current?.kind.shortLived ?? false));
           // On a phone the highlight stays one line under a running train,
@@ -355,6 +360,10 @@ class ChannelVideoTopOverlay extends StatelessWidget {
         }
         final hypeTrain = this.hypeTrain;
         final highlights = this.highlights;
+        final hidePinned =
+            settingsStore.hidePinnedInFullscreen &&
+            settingsStore.fullScreen &&
+            highlights?.current?.kind == HighlightKind.pinned;
         final pills = [
           if (hypeTrain != null && hypeTrain.visible)
             HypeTrainVideoPill(
@@ -362,7 +371,7 @@ class ChannelVideoTopOverlay extends StatelessWidget {
               onTap: () =>
                   showHypeTrainDetails(context, hypeTrain, settingsStore),
             ),
-          if (highlights != null && highlights.visible)
+          if (highlights != null && highlights.visible && !hidePinned)
             HighlightVideoPill(
               store: highlights,
               onTap: () => showHighlightDetails(

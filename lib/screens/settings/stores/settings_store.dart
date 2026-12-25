@@ -43,6 +43,12 @@ abstract class _SettingsStoreBase with Store {
   static const defaultShowThumbnails = true;
   static const defaultLargeStreamCard = false;
 
+  // UI visibility defaults
+  static const defaultShowFollowedCategories = true;
+  static const defaultShowFollowedVideos = true;
+  static const defaultShowOfflineChannels = true;
+  static const defaultShowStreamFilterChips = true;
+
   // Browse defaults ('' is every language)
   static const defaultStreamLanguage = '';
   static const defaultHiddenContentLabels = <String>[];
@@ -76,6 +82,23 @@ abstract class _SettingsStoreBase with Store {
   @JsonKey(defaultValue: defaultLargeStreamCard)
   @observable
   var largeStreamCard = defaultLargeStreamCard;
+
+  // UI visibility options
+  @JsonKey(defaultValue: defaultShowFollowedCategories)
+  @observable
+  var showFollowedCategories = defaultShowFollowedCategories;
+
+  @JsonKey(defaultValue: defaultShowFollowedVideos)
+  @observable
+  var showFollowedVideos = defaultShowFollowedVideos;
+
+  @JsonKey(defaultValue: defaultShowOfflineChannels)
+  @observable
+  var showOfflineChannels = defaultShowOfflineChannels;
+
+  @JsonKey(defaultValue: defaultShowStreamFilterChips)
+  @observable
+  var showStreamFilterChips = defaultShowStreamFilterChips;
 
   /// The tab the app opens on (Following falls back to Live when logged
   /// out). Values saved before the navigation shell ('top', 'search') are
@@ -242,6 +265,10 @@ abstract class _SettingsStoreBase with Store {
 
     largeStreamCard = defaultLargeStreamCard;
     showThumbnails = defaultShowThumbnails;
+    showFollowedCategories = defaultShowFollowedCategories;
+    showFollowedVideos = defaultShowFollowedVideos;
+    showOfflineChannels = defaultShowOfflineChannels;
+    showStreamFilterChips = defaultShowStreamFilterChips;
 
     streamLanguage = defaultStreamLanguage;
     hiddenContentLabels = defaultHiddenContentLabels;
@@ -286,6 +313,13 @@ abstract class _SettingsStoreBase with Store {
   static const defaultShowOverlay = true;
   static const defaultToggleableOverlay = false;
   static const defaultShowLatency = true;
+  static const defaultShowClipButton = true;
+  static const defaultShowVideosButton = true;
+  static const defaultShowShareButton = true;
+  static const defaultShowPipButton = true;
+  static const defaultShowRefreshButton = true;
+  static const defaultShowLiveStats = true;
+  static const defaultFullscreenSwipeGestures = true;
 
   // Player options
   @JsonKey(name: 'showVideo', defaultValue: defaultShowVideo)
@@ -430,6 +464,34 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var showLatency = defaultShowLatency;
 
+  @JsonKey(defaultValue: defaultShowClipButton)
+  @observable
+  var showClipButton = defaultShowClipButton;
+
+  @JsonKey(defaultValue: defaultShowVideosButton)
+  @observable
+  var showVideosButton = defaultShowVideosButton;
+
+  @JsonKey(defaultValue: defaultShowShareButton)
+  @observable
+  var showShareButton = defaultShowShareButton;
+
+  @JsonKey(defaultValue: defaultShowPipButton)
+  @observable
+  var showPipButton = defaultShowPipButton;
+
+  @JsonKey(defaultValue: defaultShowRefreshButton)
+  @observable
+  var showRefreshButton = defaultShowRefreshButton;
+
+  @JsonKey(defaultValue: defaultShowLiveStats)
+  @observable
+  var showLiveStats = defaultShowLiveStats;
+
+  @JsonKey(defaultValue: defaultFullscreenSwipeGestures)
+  @observable
+  var fullscreenSwipeGestures = defaultFullscreenSwipeGestures;
+
   @action
   void resetVideoSettings() {
     showVideo = defaultShowVideo;
@@ -455,6 +517,13 @@ abstract class _SettingsStoreBase with Store {
     showOverlay = defaultShowOverlay;
     toggleableOverlay = defaultToggleableOverlay;
     showLatency = defaultShowLatency;
+    showClipButton = defaultShowClipButton;
+    showVideosButton = defaultShowVideosButton;
+    showShareButton = defaultShowShareButton;
+    showPipButton = defaultShowPipButton;
+    showRefreshButton = defaultShowRefreshButton;
+    showLiveStats = defaultShowLiveStats;
+    fullscreenSwipeGestures = defaultFullscreenSwipeGestures;
 
     dataSaver = false;
     streamPreviews = true;
@@ -517,6 +586,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultOverlayChatHeight = 1.0;
   static const defaultFullScreenChatOverlayOpacity = 0.5;
   static const defaultTapToCloseOverlayChat = false;
+  static const defaultHidePinnedInFullscreen = true;
   static const defaultShowModActionsInChat = true;
   static const defaultSwipeToModerate = true;
   static const defaultSwipeTimeoutSeconds = 600;
@@ -793,6 +863,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var tapToCloseOverlayChat = defaultTapToCloseOverlayChat;
 
+  @JsonKey(defaultValue: defaultHidePinnedInFullscreen)
+  @observable
+  var hidePinnedInFullscreen = defaultHidePinnedInFullscreen;
+
   @JsonKey(defaultValue: defaultShowModActionsInChat)
   @observable
   var showModActionsInChat = defaultShowModActionsInChat;
@@ -1003,6 +1077,7 @@ abstract class _SettingsStoreBase with Store {
     overlayChatHeight = defaultOverlayChatHeight;
     fullScreenChatOverlayOpacity = defaultFullScreenChatOverlayOpacity;
     tapToCloseOverlayChat = defaultTapToCloseOverlayChat;
+    hidePinnedInFullscreen = defaultHidePinnedInFullscreen;
     showModActionsInChat = defaultShowModActionsInChat;
     swipeToModerate = defaultSwipeToModerate;
     swipeTimeoutSeconds = defaultSwipeTimeoutSeconds;

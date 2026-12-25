@@ -7,6 +7,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mobx/mobx.dart';
 import 'package:onset/apis/twitch_api.dart';
 import 'package:onset/apis/twitch_directory_service.dart';
+import 'package:onset/apis/twitch_followed_categories_service.dart';
 import 'package:onset/l10n/enum_labels.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/screens/activity/activity_screen.dart';
@@ -126,12 +127,23 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   /// new one.
   ClipsFeedStore? _clipsFeed;
 
+  T? _maybeRead<T>() {
+    try {
+      return context.read<T?>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   ClipsFeedStore get _clips {
     final language = _settingsStore.streamLanguage;
     final kept = _clipsFeed;
     if (kept != null && kept.language == language) return kept;
     return _clipsFeed = ClipsFeedStore(
       clipService: context.twitchClipService,
+      directoryService: _maybeRead<TwitchDirectoryService>(),
+      followedCategoriesService: _maybeRead<TwitchFollowedCategoriesService>(),
+      authTokenProvider: () => _authStore.twitchWebToken,
       language: language,
     );
   }

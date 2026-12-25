@@ -120,6 +120,35 @@ class GeneralSettings extends StatelessWidget {
               ],
             ),
             SettingsGroup(
+              title: l.settingsUiVisibility,
+              children: [
+                SettingsListSwitch(
+                  title: l.settingsShowFollowedCategories,
+                  value: settingsStore.showFollowedCategories,
+                  onChanged: (newValue) =>
+                      settingsStore.showFollowedCategories = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowFollowedVideos,
+                  value: settingsStore.showFollowedVideos,
+                  onChanged: (newValue) =>
+                      settingsStore.showFollowedVideos = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowOfflineChannels,
+                  value: settingsStore.showOfflineChannels,
+                  onChanged: (newValue) =>
+                      settingsStore.showOfflineChannels = newValue,
+                ),
+                SettingsListSwitch(
+                  title: l.settingsShowStreamFilterChips,
+                  value: settingsStore.showStreamFilterChips,
+                  onChanged: (newValue) =>
+                      settingsStore.showStreamFilterChips = newValue,
+                ),
+              ],
+            ),
+            SettingsGroup(
               title: l.settingsLinks,
               children: [
                 ExternalBrowserSetting(settingsStore: settingsStore),
